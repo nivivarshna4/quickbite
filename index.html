@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuickBite — Fast Food Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --bg2: #161618;
+    --bg3: #1e1e21;
+    --card: #1a1a1d;
+    --border: rgba(255,255,255,0.08);
+    --orange: #ff5c1a;
+    --orange2: #ff8c42;
+    --gold: #f5c842;
+    --text: #f0ede8;
+    --muted: #8a8880;
+    --success: #2dce7a;
+    --danger: #ff4757;
+    --radius: 14px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+  #root { min-height: 100vh; }
+
+  /* SCM Badge */
+  .scm-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,92,26,0.12); border: 1px solid rgba(255,92,26,0.3);
+    color: var(--orange2); font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 20px; font-family: var(--font-body);
+    text-transform: uppercase;
+  }
+
+  /* Navbar */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(14,14,15,0.92); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 64px;
+  }
+  .logo { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--text); }
+  .logo span { color: var(--orange); }
+  .nav-links { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-family: var(--font-body);
+    font-size: 14px; cursor: pointer; padding: 8px 14px; border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active { color: var(--text); background: var(--bg3); }
+  .nav-btn.primary {
+    background: var(--orange); color: white; font-weight: 500;
+  }
+  .nav-btn.primary:hover { background: var(--orange2); }
+  .cart-btn {
+    position: relative; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 8px 16px;
+    cursor: pointer; font-family: var(--font-body); font-size: 14px;
+    display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+  }
+  .cart-btn:hover { border-color: var(--orange); }
+  .cart-count {
+    background: var(--orange); color: white; border-radius: 50%;
+    width: 18px; height: 18px; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Page container */
+  .page { padding-top: 64px; min-height: 100vh; }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--orange); color: white; }
+  .btn-primary:hover { background: var(--orange2); transform: translateY(-1px); }
+  .btn-outline { background: none; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 8px; }
+  .btn-lg { padding: 14px 28px; font-size: 16px; border-radius: 12px; }
+  .btn-ghost { background: none; border: none; color: var(--muted); cursor: pointer; font-family: var(--font-body); font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+  .btn-ghost:hover { color: var(--text); background: var(--bg3); }
+  .btn-danger { background: rgba(255,71,87,0.15); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); }
+  .btn-success { background: var(--success); color: #0e0e0f; }
+
+  /* Input */
+  input, select, textarea {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-body); font-size: 14px;
+    padding: 11px 14px; border-radius: 10px; width: 100%;
+    outline: none; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--orange); }
+  label { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+
+  /* Tag/Pill */
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .tag-orange { background: rgba(255,92,26,0.15); color: var(--orange2); }
+  .tag-green { background: rgba(45,206,122,0.15); color: var(--success); }
+  .tag-gold { background: rgba(245,200,66,0.15); color: var(--gold); }
+  .tag-red { background: rgba(255,71,87,0.15); color: var(--danger); }
+  .tag-blue { background: rgba(100,149,237,0.15); color: #6495ed; }
+
+  /* Misc */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .text-muted { color: var(--muted); }
+  .text-orange { color: var(--orange); }
+  .text-success { color: var(--success); }
+  .text-danger { color: var(--danger); }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .mt-1 { margin-top: 4px; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+  /* ===================== HOME PAGE ===================== */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 60px 32px;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,92,26,0.12) 0%, transparent 70%);
+    position: relative; overflow: hidden;
+  }
+  .hero-eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--orange); margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: var(--font-head); font-size: clamp(52px,8vw,96px);
+    font-weight: 800; line-height: 1.0; letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .hero h1 em { color: var(--orange); font-style: normal; }
+  .hero p { font-size: 18px; color: var(--muted); max-width: 480px; line-height: 1.6; margin-bottom: 40px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 64px;
+    border-top: 1px solid var(--border); padding-top: 40px;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num { font-family: var(--font-head); font-size: 32px; font-weight: 800; color: var(--text); }
+  .hero-stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .floating-card {
+    position: absolute; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px; font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+    animation: float 4s ease-in-out infinite;
+  }
+  .fc1 { top: 18%; left: 8%; animation-delay: 0s; }
+  .fc2 { top: 25%; right: 6%; animation-delay: 1.5s; }
+  .fc3 { bottom: 25%; left: 6%; animation-delay: 0.8s; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* ===================== AUTH PAGE ===================== */
+  .auth-wrap {
+    min-height: calc(100vh - 64px); display: flex; align-items: center;
+    justify-content: center; padding: 40px 20px;
+    background: radial-gradient(ellipse 60% 80% at 60% 50%, rgba(255,92,26,0.07) 0%, transparent 70%);
+  }
+  .auth-box {
+    width: 100%; max-width: 420px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px;
+  }
+  .auth-title { font-family: var(--font-head); font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+  .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .form-group { margin-bottom: 18px; }
+  .auth-divider { text-align: center; color: var(--muted); font-size: 13px; margin: 20px 0; position: relative; }
+  .auth-divider::before, .auth-divider::after {
+    content:''; position: absolute; top: 50%; width: 40%; height: 1px;
+    background: var(--border);
+  }
+  .auth-divider::before { left: 0; }
+  .auth-divider::after { right: 0; }
+  .auth-toggle { text-align: center; font-size: 13px; color: var(--muted); margin-top: 20px; }
+  .auth-toggle button { background: none; border: none; color: var(--orange); cursor: pointer; font-size: 13px; }
+
+  /* ===================== RESTAURANTS PAGE ===================== */
+  .page-wrap { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+  .page-header { margin-bottom: 32px; }
+  .page-title { font-family: var(--font-head); font-size: 36px; font-weight: 800; }
+  .page-sub { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  .filter-bar {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px;
+    align-items: center;
+  }
+  .filter-btn {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 16px; border-radius: 20px; font-size: 13px; cursor: pointer;
+    transition: all 0.2s; font-family: var(--font-body);
+  }
+  .filter-btn:hover, .filter-btn.active { background: var(--orange); border-color: var(--orange); color: white; }
+  .search-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 28px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 16px;
+  }
+  .search-bar input {
+    background: none; border: none; flex: 1; padding: 0; border-radius: 0;
+  }
+  .rest-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    transition: all 0.25s; position: relative;
+  }
+  .rest-card:hover { border-color: var(--orange); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(255,92,26,0.12); }
+  .rest-img {
+    width: 100%; height: 160px; object-fit: cover;
+    background: var(--bg3); display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+  }
+  .rest-info { padding: 16px; }
+  .rest-name { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+  .rest-meta { display: flex; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--muted); align-items: center; }
+  .rest-rating { color: var(--gold); font-weight: 600; }
+  .rest-badge { position: absolute; top: 12px; left: 12px; }
+
+  /* ===================== MENU PAGE ===================== */
+  .menu-hero {
+    background: var(--bg3); border-bottom: 1px solid var(--border);
+    padding: 40px 24px 32px;
+  }
+  .menu-hero-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 24px; align-items: center; }
+  .menu-hero-emoji { font-size: 72px; }
+  .menu-hero-info h1 { font-family: var(--font-head); font-size: 36px; font-weight: 800; }
+  .menu-hero-info p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+  .menu-layout { max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+  .menu-section-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+  .menu-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    display: flex; gap: 14px; align-items: center; margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .menu-item:hover { border-color: rgba(255,92,26,0.3); }
+  .menu-item-emoji { font-size: 40px; flex-shrink: 0; width: 60px; text-align: center; }
+  .menu-item-info { flex: 1; }
+  .menu-item-name { font-weight: 600; font-size: 15px; }
+  .menu-item-desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .menu-item-price { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--orange); margin-top: 6px; }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .qty-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .qty-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .qty-num { font-weight: 700; font-size: 15px; min-width: 20px; text-align: center; }
+
+  /* Cart sidebar */
+  .cart-sidebar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; position: sticky; top: 84px;
+  }
+  .cart-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .cart-item:last-of-type { border-bottom: none; }
+  .cart-total { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--orange); }
+  .cart-empty { text-align: center; padding: 32px 0; color: var(--muted); }
+  .cart-empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* ===================== PAYMENT PAGE ===================== */
+  .pay-layout { max-width: 960px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: start; }
+  .pay-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .pay-section-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .pay-method { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .pay-option {
+    border: 2px solid var(--border); border-radius: 10px; padding: 14px;
+    cursor: pointer; transition: all 0.2s; text-align: center; font-size: 13px; font-weight: 500;
+  }
+  .pay-option.selected { border-color: var(--orange); background: rgba(255,92,26,0.08); color: var(--orange); }
+  .pay-option:hover { border-color: var(--orange); }
+  .order-summary { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; position: sticky; top: 84px; }
+
+  /* ===================== ORDER TRACKING ===================== */
+  .tracking-wrap { max-width: 680px; margin: 0 auto; padding: 40px 24px; }
+  .tracking-header { text-align: center; margin-bottom: 40px; }
+  .order-id { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--orange); }
+  .tracking-steps { position: relative; margin: 40px 0; }
+  .t-step {
+    display: flex; gap: 16px; align-items: flex-start; padding-bottom: 32px; position: relative;
+  }
+  .t-step:last-child { padding-bottom: 0; }
+  .t-dot {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;
+    border: 2px solid var(--border); background: var(--bg3);
+    transition: all 0.3s;
+  }
+  .t-dot.done { background: var(--success); border-color: var(--success); }
+  .t-dot.active { background: var(--orange); border-color: var(--orange); animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,92,26,0.4)} 50%{box-shadow:0 0 0 10px rgba(255,92,26,0)} }
+  .t-line {
+    position: absolute; left: 19px; top: 40px; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+  .t-line.done { background: var(--success); }
+  .t-info h3 { font-weight: 600; font-size: 16px; padding-top: 8px; }
+  .t-info p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .eta-card {
+    background: linear-gradient(135deg, rgba(255,92,26,0.15), rgba(255,140,66,0.08));
+    border: 1px solid rgba(255,92,26,0.3); border-radius: 16px; padding: 24px;
+    text-align: center; margin-top: 32px;
+  }
+  .eta-time { font-family: var(--font-head); font-size: 48px; font-weight: 800; color: var(--orange); }
+  .eta-label { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  /* ===================== ADMIN DASHBOARD ===================== */
+  .admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 64px); }
+  .admin-sidebar {
+    background: var(--bg2); border-right: 1px solid var(--border);
+    padding: 24px 16px;
+  }
+  .admin-nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 10px; cursor: pointer; font-size: 14px; color: var(--muted);
+    transition: all 0.2s; margin-bottom: 4px; border: none; background: none;
+    width: 100%; font-family: var(--font-body); text-align: left;
+  }
+  .admin-nav-item:hover, .admin-nav-item.active { background: var(--bg3); color: var(--text); }
+  .admin-nav-item.active { color: var(--orange); }
+  .admin-content { padding: 32px; overflow-y: auto; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content:''; position: absolute; top: 0; right: 0;
+    width: 60px; height: 100%; background: linear-gradient(135deg, transparent, rgba(255,255,255,0.02));
+  }
+  .stat-icon { font-size: 24px; margin-bottom: 12px; }
+  .stat-value { font-family: var(--font-head); font-size: 28px; font-weight: 800; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-trend { font-size: 12px; margin-top: 8px; }
+  .trend-up { color: var(--success); }
+  .trend-down { color: var(--danger); }
+  .orders-table { width: 100%; border-collapse: collapse; }
+  .orders-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .orders-table td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .orders-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot-green { background: var(--success); }
+  .dot-orange { background: var(--orange); }
+  .dot-blue { background: #6495ed; }
+  .dot-red { background: var(--danger); }
+
+  /* ===================== TOAST ===================== */
+  .toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 18px; font-size: 14px;
+    display: flex; align-items: center; gap: 10px;
+    animation: slideIn 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    min-width: 260px;
+  }
+  .toast.success { border-color: rgba(45,206,122,0.3); }
+  .toast.error { border-color: rgba(255,71,87,0.3); }
+  @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+  /* ===================== MODAL ===================== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; width: 100%; max-width: 480px; }
+  .modal-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+
+  /* ===================== SCM PANEL ===================== */
+  .scm-panel {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 16px 24px; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .scm-item { display: flex; align-items: center; gap: 6px; }
+  .scm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .scm-dot.warn { background: var(--gold); }
+  .scm-dot.info { background: #6495ed; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ===== MOCK DATA =====
+const RESTAURANTS = [
+  { id:1, name:"Spice Garden", emoji:"🍛", cuisine:"Indian", rating:4.8, time:"25-35 min", delivery:"Free", tags:["Popular","Veg"], category:"Indian" },
+  { id:2, name:"Burger Vault", emoji:"🍔", cuisine:"American", rating:4.6, time:"20-30 min", delivery:"₹29", tags:["New"], category:"Burgers" },
+  { id:3, name:"Dragon Wok", emoji:"🍜", cuisine:"Chinese", rating:4.7, time:"30-40 min", delivery:"Free", tags:["Trending"], category:"Chinese" },
+  { id:4, name:"Pizza Piazza", emoji:"🍕", cuisine:"Italian", rating:4.5, time:"35-45 min", delivery:"₹39", tags:[], category:"Pizza" },
+  { id:5, name:"Taco Loco", emoji:"🌮", cuisine:"Mexican", rating:4.4, time:"25-35 min", delivery:"Free", tags:["Spicy"], category:"Mexican" },
+  { id:6, name:"Sushi Zen", emoji:"🍱", cuisine:"Japanese", rating:4.9, time:"40-50 min", delivery:"₹49", tags:["Premium"], category:"Japanese" },
+];
+
+const MENUS = {
+  1: [
+    { id:101, name:"Butter Chicken", desc:"Rich tomato cream gravy with tender chicken", price:249, emoji:"🍛" },
+    { id:102, name:"Paneer Tikka", desc:"Marinated cottage cheese, grilled to perfection", price:199, emoji:"🧀" },
+    { id:103, name:"Garlic Naan", desc:"Freshly baked bread with garlic butter", price:49, emoji:"🫓" },
+    { id:104, name:"Dal Makhani", desc:"Slow-cooked black lentils with cream", price:179, emoji:"🥣" },
+    { id:105, name:"Mango Lassi", desc:"Chilled yogurt mango drink", price:89, emoji:"🥭" },
+  ],
+  2: [
+    { id:201, name:"Classic Smash Burger", desc:"Double smash patty, cheddar, pickles, special sauce", price:199, emoji:"🍔" },
+    { id:202, name:"Crispy Chicken Burger", desc:"Buttermilk fried chicken, coleslaw, jalapeños", price:179, emoji:"🍗" },
+    { id:203, name:"Loaded Fries", desc:"Cheese sauce, bacon bits, jalapeños", price:129, emoji:"🍟" },
+    { id:204, name:"Classic Shake", desc:"Vanilla / Chocolate / Strawberry", price:99, emoji:"🥤" },
+  ],
+  3: [
+    { id:301, name:"Hakka Noodles", desc:"Stir-fried noodles with veggies and soy", price:159, emoji:"🍜" },
+    { id:302, name:"Manchurian", desc:"Crispy veg balls in spicy manchurian sauce", price:169, emoji:"🥡" },
+    { id:303, name:"Fried Rice", desc:"Wok-tossed rice with egg and vegetables", price:149, emoji:"🍚" },
+    { id:304, name:"Spring Rolls", desc:"Crispy rolls with veggie filling", price:99, emoji:"🥟" },
+  ],
+  4: [
+    { id:401, name:"Margherita Pizza", desc:"San Marzano tomato, fresh mozzarella, basil", price:299, emoji:"🍕" },
+    { id:402, name:"BBQ Chicken Pizza", desc:"Smoky BBQ sauce, grilled chicken, red onions", price:349, emoji:"🍕" },
+    { id:403, name:"Pasta Arrabbiata", desc:"Spicy tomato sauce with penne pasta", price:249, emoji:"🍝" },
+  ],
+  5: [
+    { id:501, name:"Crunchy Tacos", desc:"Seasoned beef, lettuce, cheese, salsa", price:189, emoji:"🌮" },
+    { id:502, name:"Burrito Bowl", desc:"Rice, beans, guacamole, chicken, pico", price:229, emoji:"🌯" },
+    { id:503, name:"Nachos Supreme", desc:"Chips, cheese, jalapeños, sour cream", price:159, emoji:"🫔" },
+  ],
+  6: [
+    { id:601, name:"Salmon Sashimi (8pc)", desc:"Premium fresh salmon, ponzu sauce", price:499, emoji:"🐟" },
+    { id:602, name:"Spicy Tuna Roll (8pc)", desc:"Tuna, sriracha mayo, cucumber", price:449, emoji:"🍱" },
+    { id:603, name:"Miso Ramen", desc:"Rich miso broth, chashu pork, soft egg", price:399, emoji:"🍜" },
+    { id:604, name:"Gyoza (6pc)", desc:"Pan-fried pork dumplings", price:199, emoji:"🥟" },
+  ],
+};
+
+const ADMIN_ORDERS = [
+  { id:"QB-1042", customer:"Arjun M.", restaurant:"Spice Garden", items:3, total:"₹587", status:"Delivered", time:"2 min ago" },
+  { id:"QB-1041", customer:"Priya S.", restaurant:"Burger Vault", items:2, total:"₹398", status:"Out for Delivery", time:"8 min ago" },
+  { id:"QB-1040", customer:"Rahul K.", restaurant:"Dragon Wok", items:4, total:"₹676", status:"Preparing", time:"12 min ago" },
+  { id:"QB-1039", customer:"Sneha R.", restaurant:"Pizza Piazza", items:1, total:"₹299", status:"Confirmed", time:"18 min ago" },
+  { id:"QB-1038", customer:"Vivek P.", restaurant:"Sushi Zen", items:3, total:"₹1247", status:"Delivered", time:"25 min ago" },
+  { id:"QB-1037", customer:"Ananya T.", restaurant:"Taco Loco", items:2, total:"₹418", status:"Delivered", time:"34 min ago" },
+];
+
+// ===== TOAST SYSTEM =====
+function ToastContainer({ toasts }) {
+  return (
+    <div className="toast-wrap">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast ${t.type}`}>
+          <span>{t.type === 'success' ? '✅' : t.type === 'error' ? '❌' : 'ℹ️'}</span>
+          {t.msg}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ===== NAV =====
+function Nav({ page, setPage, user, setUser, cartCount, setShowCart, setShowAuth }) {
+  return (
+    <nav>
+      <div className="logo" onClick={()=>setPage('home')} style={{cursor:'pointer'}}>
+        Quick<span>Bite</span>
+      </div>
+      <div className="nav-links">
+        {user ? (
+          <>
+            <button className={`nav-btn ${page==='restaurants'?'active':''}`} onClick={()=>setPage('restaurants')}>Restaurants</button>
+            {user.role === 'admin' && (
+              <button className={`nav-btn ${page==='admin'?'active':''}`} onClick={()=>setPage('admin')}>Admin</button>
+            )}
+            <button className="cart-btn" onClick={()=>setShowCart(true)}>
+              🛒 Cart
+              {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+            </button>
+            <button className="nav-btn" onClick={()=>{ setUser(null); setPage('home'); }}>Logout</button>
+          </>
+        ) : (
+          <>
+            <button className="nav-btn" onClick={()=>setShowAuth('login')}>Login</button>
+            <button className="nav-btn primary" onClick={()=>setShowAuth('signup')}>Sign Up</button>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+// ===== HOME =====
+function Home({ setPage, user, setShowAuth }) {
+  return (
+    <div className="page">
+      <div className="hero">
+        <div className="floating-card fc1">📍 Delivering to VIT Campus <span className="tag tag-green" style={{marginLeft:4}}>Live</span></div>
+        <div className="floating-card fc2">⭐ 4.8 avg rating · 500+ orders</div>
+        <div className="floating-card fc3">🔥 30% off first order · Use QUICKFIRST</div>
+        <div className="hero-eyebrow">🚀 Fast · Fresh · Reliable</div>
+        <h1>Order <em>food</em><br/>you love fast</h1>
+        <p>From your favourite local restaurants to your door in under 35 minutes. Hot, fresh, always on time.</p>
+        <div className="hero-actions">
+          <button className="btn btn-primary btn-lg" onClick={()=>user?setPage('restaurants'):setShowAuth('signup')}>
+            🍽️ Browse Restaurants
+          </button>
+          {!user && (
+            <button className="btn btn-outline btn-lg" onClick={()=>setShowAuth('login')}>
+              Track My Order
+            </button>
+          )}
+        </div>
+        <div className="hero-stats">
+          <div className="hero-stat"><div className="hero-stat-num">50+</div><div className="hero-stat-label">Restaurants</div></div>
+          <div className="hero-stat"><div className="hero-stat-num">35min</div><div className="hero-stat-label">Avg Delivery</div></div>
+          <div className="hero-stat"><div className="hero-stat-num">10K+</div><div className="hero-stat-label">Happy Customers</div></div>
+          <div className="hero-stat"><div className="hero-stat-num">4.8★</div><div className="hero-stat-label">Avg Rating</div></div>
+        </div>
+      </div>
+      <div className="scm-panel">
+        <div className="scm-item"><div className="scm-dot"></div>SCM: v2.1.0 · branch: main · build #142</div>
+        <div className="scm-item"><div className="scm-dot info"></div>CI/CD: GitHub Actions · Last deploy: 2h ago</div>
+        <div className="scm-item"><div className="scm-dot warn"></div>Env: Production · Node 20 · React 18</div>
+        <div className="scm-item"><span className="scm-badge">SCM #1 — Version Control</span></div>
+        <div className="scm-item"><span className="scm-badge">SCM #4 — CI/CD Pipeline</span></div>
+      </div>
+    </div>
+  );
+}
+
+// ===== AUTH =====
+function Auth({ mode, onClose, onLogin, setMode }) {
+  const [form, setForm] = useState({ name:'', email:'', password:'', role:'customer' });
+  const [loading, setLoading] = useState(false);
+  const upd = k => e => setForm(f=>({...f,[k]:e.target.value}));
+
+  const submit = () => {
+    setLoading(true);
+    setTimeout(()=>{
+      setLoading(false);
+      onLogin({ name: form.name || form.email.split('@')[0], email: form.email, role: form.role });
+    }, 1000);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="auth-box">
+        <div className="auth-title">{mode==='login'?'Welcome back 👋':'Create account 🎉'}</div>
+        <div className="auth-sub">{mode==='login'?'Sign in to your QuickBite account':'Join thousands of food lovers'}</div>
+        {mode==='signup' && (
+          <div className="form-group">
+            <label>Full name</label>
+            <input placeholder="Your name" value={form.name} onChange={upd('name')}/>
+          </div>
+        )}
+        <div className="form-group">
+          <label>Email address</label>
+          <input type="email" placeholder="you@example.com" value={form.email} onChange={upd('email')}/>
+        </div>
+        <div className="form-group">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" value={form.password} onChange={upd('password')}/>
+        </div>
+        {mode==='signup' && (
+          <div className="form-group">
+            <label>Account type</label>
+            <select value={form.role} onChange={upd('role')}>
+              <option value="customer">Customer</option>
+              <option value="admin">Admin (Restaurant Owner)</option>
+            </select>
+          </div>
+        )}
+        <button className="btn btn-primary" style={{width:'100%'}} onClick={submit} disabled={loading}>
+          {loading ? '⏳ Please wait...' : mode==='login' ? '🔑 Sign In' : '🚀 Create Account'}
+        </button>
+        <div className="scm-badge" style={{marginTop:12}}>SCM #3 — Change Control · Auth Module v1.4</div>
+        <div className="auth-toggle">
+          {mode==='login' ? <>New here? <button onClick={()=>setMode('signup')}>Create account</button></> : <>Have an account? <button onClick={()=>setMode('login')}>Sign in</button></>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== RESTAURANTS =====
+function Restaurants({ setPage, setActiveRestaurant }) {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const cats = ['All','Indian','Burgers','Chinese','Pizza','Mexican','Japanese'];
+  const filtered = RESTAURANTS.filter(r=>{
+    const matchCat = filter==='All' || r.category===filter;
+    const matchSearch = r.name.toLowerCase().includes(search.toLowerCase()) || r.cuisine.toLowerCase().includes(search.toLowerCase());
+    return matchCat && matchSearch;
+  });
+  return (
+    <div className="page">
+      <div className="page-wrap">
+        <div className="page-header">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="page-title">Restaurants near you 📍</div>
+              <div className="page-sub">{filtered.length} restaurants available · Vellore, TN</div>
+            </div>
+            <div className="scm-badge">SCM #7 — Config Items · DB Schema v2</div>
+          </div>
+        </div>
+        <div className="search-bar">
+          <span>🔍</span>
+          <input placeholder="Search restaurants or cuisines..." value={search} onChange={e=>setSearch(e.target.value)} style={{background:'none',border:'none'}}/>
+        </div>
+        <div className="filter-bar">
+          {cats.map(c=>(
+            <button key={c} className={`filter-btn ${filter===c?'active':''}`} onClick={()=>setFilter(c)}>{c}</button>
+          ))}
+        </div>
+        <div className="grid-3">
+          {filtered.map(r=>(
+            <div key={r.id} className="rest-card" onClick={()=>{ setActiveRestaurant(r); setPage('menu'); }}>
+              <div className="rest-img">{r.emoji}</div>
+              {r.tags[0] && <div className="rest-badge"><span className="tag tag-orange">{r.tags[0]}</span></div>}
+              <div className="rest-info">
+                <div className="rest-name">{r.name}</div>
+                <div className="text-muted" style={{fontSize:13,marginTop:4}}>{r.cuisine}</div>
+                <div className="rest-meta">
+                  <span className="rest-rating">⭐ {r.rating}</span>
+                  <span>🕐 {r.time}</span>
+                  <span>{r.delivery === 'Free' ? <span style={{color:'var(--success)'}}>Free delivery</span> : r.delivery}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {filtered.length === 0 && (
+          <div style={{textAlign:'center',padding:'60px',color:'var(--muted)'}}>
+            <div style={{fontSize:48,marginBottom:12}}>🔍</div>
+            <div>No restaurants found</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ===== MENU =====
+function Menu({ restaurant, cart, setCart, setPage, addToast }) {
+  const items = MENUS[restaurant.id] || [];
+  const getQty = id => (cart.find(c=>c.id===id)||{qty:0}).qty;
+  const updateCart = (item, delta) => {
+    setCart(prev => {
+      const existing = prev.find(c=>c.id===item.id);
+      if (!existing && delta > 0) return [...prev, {...item, qty:1}];
+      if (existing) {
+        const newQty = existing.qty + delta;
+        if (newQty <= 0) return prev.filter(c=>c.id!==item.id);
+        return prev.map(c=>c.id===item.id?{...c,qty:newQty}:c);
+      }
+      return prev;
+    });
+    if (delta > 0) addToast(`Added ${item.name} to cart`, 'success');
+  };
+  const cartTotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const cartItems = cart.reduce((s,i)=>s+i.qty,0);
+
+  return (
+    <div className="page">
+      <div className="menu-hero">
+        <div className="menu-hero-inner">
+          <div className="menu-hero-emoji">{restaurant.emoji}</div>
+          <div className="menu-hero-info">
+            <h1>{restaurant.name}</h1>
+            <p>{restaurant.cuisine} · ⭐ {restaurant.rating} · 🕐 {restaurant.time} · {restaurant.delivery === 'Free' ? '🟢 Free delivery' : `Delivery: ${restaurant.delivery}`}</p>
+            <div style={{display:'flex',gap:8,marginTop:12}}>
+              {restaurant.tags.map(t=><span key={t} className="tag tag-orange">{t}</span>)}
+              <span className="scm-badge">SCM #2 — Branch: feature/menu-v3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="menu-layout">
+        <div>
+          <button className="btn btn-ghost" onClick={()=>setPage('restaurants')} style={{marginBottom:16}}>← Back to restaurants</button>
+          <div className="menu-section-title">🍽️ Full Menu</div>
+          {items.map(item=>{
+            const qty = getQty(item.id);
+            return (
+              <div key={item.id} className="menu-item">
+                <div className="menu-item-emoji">{item.emoji}</div>
+                <div className="menu-item-info">
+                  <div className="menu-item-name">{item.name}</div>
+                  <div className="menu-item-desc">{item.desc}</div>
+                  <div className="menu-item-price">₹{item.price}</div>
+                </div>
+                <div className="qty-ctrl">
+                  {qty > 0 ? (
+                    <>
+                      <button className="qty-btn" onClick={()=>updateCart(item,-1)}>−</button>
+                      <span className="qty-num">{qty}</span>
+                      <button className="qty-btn" onClick={()=>updateCart(item,1)}>+</button>
+                    </>
+                  ) : (
+                    <button className="btn btn-primary btn-sm" onClick={()=>updateCart(item,1)}>Add</button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="cart-sidebar">
+          <div className="cart-title">🛒 Your Cart</div>
+          {cart.length === 0 ? (
+            <div className="cart-empty">
+              <div className="cart-empty-icon">🍽️</div>
+              <div>Add items to start your order</div>
+            </div>
+          ) : (
+            <>
+              {cart.map(item=>(
+                <div key={item.id} className="cart-item">
+                  <span>{item.emoji} {item.name} ×{item.qty}</span>
+                  <span style={{color:'var(--orange)',fontWeight:600}}>₹{item.price*item.qty}</span>
+                </div>
+              ))}
+              <div className="divider"/>
+              <div className="flex justify-between items-center" style={{marginBottom:16}}>
+                <span className="text-muted">Total ({cartItems} items)</span>
+                <span className="cart-total">₹{cartTotal}</span>
+              </div>
+              <button className="btn btn-primary" style={{width:'100%'}} onClick={()=>setPage('payment')}>
+                Proceed to Pay →
+              </button>
+              <div style={{marginTop:12}}>
+                <span className="scm-badge">SCM #9 — Status: Cart Active</span>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== PAYMENT =====
+function Payment({ cart, setCart, setPage, addToast, setOrderId }) {
+  const [payMethod, setPayMethod] = useState('upi');
+  const [address, setAddress] = useState('VIT University, Vellore - 632014');
+  const [processing, setProcessing] = useState(false);
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const delivery = 29;
+  const tax = Math.round(subtotal*0.05);
+  const total = subtotal + delivery + tax;
+
+  const placeOrder = () => {
+    setProcessing(true);
+    setTimeout(()=>{
+      const oid = 'QB-' + (1000 + Math.floor(Math.random()*9000));
+      setOrderId(oid);
+      setCart([]);
+      setProcessing(false);
+      addToast('Order placed successfully! 🎉', 'success');
+      setPage('tracking');
+    }, 2000);
+  };
+
+  return (
+    <div className="page">
+      <div className="pay-layout">
+        <div>
+          <button className="btn btn-ghost" onClick={()=>setPage('menu')} style={{marginBottom:20}}>← Back to menu</button>
+          <div className="page-title" style={{marginBottom:24,fontFamily:'var(--font-head)',fontSize:32,fontWeight:800}}>Checkout 💳</div>
+          <div className="pay-section">
+            <div className="pay-section-title">📍 Delivery Address</div>
+            <textarea value={address} onChange={e=>setAddress(e.target.value)} rows={2} style={{resize:'none'}}/>
+          </div>
+          <div className="pay-section">
+            <div className="pay-section-title">💳 Payment Method</div>
+            <div className="pay-method">
+              {[['upi','📲 UPI'],['card','💳 Card'],['cod','💵 Cash on Delivery'],['wallet','👜 Wallet']].map(([k,v])=>(
+                <div key={k} className={`pay-option ${payMethod===k?'selected':''}`} onClick={()=>setPayMethod(k)}>{v}</div>
+              ))}
+            </div>
+            {payMethod==='card' && (
+              <div>
+                <div className="form-group"><label>Card number</label><input placeholder="1234 5678 9012 3456"/></div>
+                <div className="grid-2">
+                  <div className="form-group"><label>Expiry</label><input placeholder="MM/YY"/></div>
+                  <div className="form-group"><label>CVV</label><input placeholder="•••"/></div>
+                </div>
+              </div>
+            )}
+            {payMethod==='upi' && (
+              <div className="form-group"><label>UPI ID</label><input placeholder="yourname@upi"/></div>
+            )}
+            <div style={{marginTop:8}}><span className="scm-badge">SCM #10 — Defect: Issue #42 fixed · Payment v2.1</span></div>
+          </div>
+        </div>
+        <div className="order-summary">
+          <div className="cart-title">Order Summary</div>
+          {cart.map(i=>(
+            <div key={i.id} className="cart-item">
+              <span>{i.emoji} {i.name} ×{i.qty}</span>
+              <span>₹{i.price*i.qty}</span>
+            </div>
+          ))}
+          <div className="divider"/>
+          {[['Subtotal', `₹${subtotal}`],['Delivery fee',`₹${delivery}`],['Taxes (5%)',`₹${tax}`]].map(([k,v])=>(
+            <div key={k} className="flex justify-between" style={{fontSize:14,marginBottom:8}}>
+              <span className="text-muted">{k}</span><span>{v}</span>
+            </div>
+          ))}
+          <div className="divider"/>
+          <div className="flex justify-between items-center" style={{marginBottom:20}}>
+            <span style={{fontWeight:600}}>Total</span>
+            <span className="cart-total">₹{total}</span>
+          </div>
+          <button className="btn btn-success" style={{width:'100%',fontSize:16,padding:'14px'}} onClick={placeOrder} disabled={processing||cart.length===0}>
+            {processing ? '⏳ Processing...' : `Place Order · ₹${total}`}
+          </button>
+          <div style={{marginTop:12,textAlign:'center',fontSize:12,color:'var(--muted)'}}>🔒 Secured by 256-bit SSL encryption</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== TRACKING =====
+function Tracking({ orderId }) {
+  const [step, setStep] = useState(1);
+  useEffect(()=>{
+    const t = setTimeout(()=>{ if(step<4) setStep(s=>s+1); },3000);
+    return ()=>clearTimeout(t);
+  },[step]);
+
+  const steps = [
+    { icon:'✅', label:'Order Confirmed', desc:'Your order has been received and confirmed', done: step>=1 },
+    { icon:'👨‍🍳', label:'Preparing', desc:'The restaurant is preparing your order', done: step>=2 },
+    { icon:'🛵', label:'Out for Delivery', desc:'Your food is on the way!', done: step>=3 },
+    { icon:'🏠', label:'Delivered', desc:'Enjoy your meal!', done: step>=4 },
+  ];
+
+  return (
+    <div className="page">
+      <div className="tracking-wrap">
+        <div className="tracking-header">
+          <div className="scm-badge" style={{marginBottom:16}}>SCM #6 — Release: v2.1.0-stable · Build #142</div>
+          <div style={{color:'var(--muted)',fontSize:14}}>Order ID</div>
+          <div className="order-id">{orderId || 'QB-1042'}</div>
+        </div>
+        <div className="tracking-steps">
+          {steps.map((s,i)=>(
+            <div key={i} className="t-step">
+              {i < steps.length-1 && <div className={`t-line ${s.done?'done':''}`}/>}
+              <div className={`t-dot ${s.done ? (i===step-1 && step<4 ? 'active':'done') : ''}`}>{s.icon}</div>
+              <div className="t-info">
+                <h3 style={{color: s.done ? 'var(--text)' : 'var(--muted)'}}>{s.label}</h3>
+                <p>{s.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="eta-card">
+          <div className="eta-label">Estimated arrival</div>
+          <div className="eta-time">{step < 3 ? '28' : step===3 ? '12' : '🎉'}</div>
+          <div className="eta-label">{step < 4 ? 'minutes' : 'Order Delivered!'}</div>
+        </div>
+        <div style={{marginTop:20}}>
+          <span className="scm-badge">SCM #9 — Status Accounting · Order state: {steps[Math.min(step-1,3)].label}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== ADMIN =====
+function Admin() {
+  const [tab, setTab] = useState('dashboard');
+  const tabs = [
+    {id:'dashboard', icon:'📊', label:'Dashboard'},
+    {id:'orders', icon:'📦', label:'Orders'},
+    {id:'restaurants', icon:'🍽️', label:'Restaurants'},
+    {id:'users', icon:'👥', label:'Users'},
+    {id:'settings', icon:'⚙️', label:'Settings'},
+  ];
+  const statusInfo = {
+    'Delivered': ['dot-green','tag-green'],
+    'Out for Delivery': ['dot-orange','tag-orange'],
+    'Preparing': ['dot-blue','tag-blue'],
+    'Confirmed': ['dot-blue','tag-blue'],
+  };
+
+  return (
+    <div className="page">
+      <div className="admin-layout">
+        <div className="admin-sidebar">
+          <div style={{fontFamily:'var(--font-head)',fontWeight:700,fontSize:16,marginBottom:24,paddingLeft:12}}>
+            Admin Panel
+          </div>
+          {tabs.map(t=>(
+            <button key={t.id} className={`admin-nav-item ${tab===t.id?'active':''}`} onClick={()=>setTab(t.id)}>
+              {t.icon} {t.label}
+            </button>
+          ))}
+          <div style={{marginTop:'auto',paddingTop:20}}>
+            <div className="scm-badge">SCM #8 — Audit Log</div>
+          </div>
+        </div>
+        <div className="admin-content">
+          {tab==='dashboard' && (
+            <>
+              <div className="page-title" style={{fontFamily:'var(--font-head)',fontSize:28,fontWeight:800,marginBottom:24}}>
+                Dashboard Overview 📊
+              </div>
+              <div className="stat-grid">
+                {[
+                  {icon:'📦', val:'1,247', label:'Total Orders', trend:'+12% this week', up:true},
+                  {icon:'💰', val:'₹2.4L', label:'Revenue', trend:'+8.3% this month', up:true},
+                  {icon:'👥', val:'3,891', label:'Active Users', trend:'+156 new today', up:true},
+                  {icon:'⭐', val:'4.7', label:'Avg Rating', trend:'-0.1 vs last week', up:false},
+                ].map((s,i)=>(
+                  <div key={i} className="stat-card">
+                    <div className="stat-icon">{s.icon}</div>
+                    <div className="stat-value">{s.val}</div>
+                    <div className="stat-label">{s.label}</div>
+                    <div className={`stat-trend ${s.up?'trend-up':'trend-down'}`}>{s.up?'↑':'↓'} {s.trend}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{fontFamily:'var(--font-head)',fontSize:20,fontWeight:700,marginBottom:16}}>Recent Orders</div>
+              <div className="card">
+                <table className="orders-table">
+                  <thead>
+                    <tr>
+                      <th>Order ID</th><th>Customer</th><th>Restaurant</th><th>Total</th><th>Status</th><th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ADMIN_ORDERS.map(o=>{
+                      const [dotC, tagC] = statusInfo[o.status] || ['dot-blue','tag-blue'];
+                      return (
+                        <tr key={o.id}>
+                          <td style={{color:'var(--orange)',fontWeight:600}}>{o.id}</td>
+                          <td>{o.customer}</td>
+                          <td>{o.restaurant}</td>
+                          <td style={{fontWeight:600}}>{o.total}</td>
+                          <td>
+                            <span className={`tag ${tagC}`}>
+                              <span className={`status-dot ${dotC}`}/>
+                              {o.status}
+                            </span>
+                          </td>
+                          <td style={{color:'var(--muted)',fontSize:13}}>{o.time}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div style={{marginTop:16,display:'flex',gap:8,flexWrap:'wrap'}}>
+                <span className="scm-badge">SCM #11 — Environment: Production</span>
+                <span className="scm-badge">SCM #5 — Build: #142 · npm run build</span>
+              </div>
+            </>
+          )}
+          {tab==='orders' && (
+            <>
+              <div className="page-title" style={{fontFamily:'var(--font-head)',fontSize:28,fontWeight:800,marginBottom:24}}>All Orders 📦</div>
+              <div className="card">
+                <table className="orders-table">
+                  <thead><tr><th>Order ID</th><th>Customer</th><th>Restaurant</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {ADMIN_ORDERS.map(o=>{
+                      const [dotC,tagC] = statusInfo[o.status]||['dot-blue','tag-blue'];
+                      return(
+                        <tr key={o.id}>
+                          <td style={{color:'var(--orange)',fontWeight:600}}>{o.id}</td>
+                          <td>{o.customer}</td>
+                          <td>{o.restaurant}</td>
+                          <td>{o.items} items</td>
+                          <td style={{fontWeight:600}}>{o.total}</td>
+                          <td><span className={`tag ${tagC}`}><span className={`status-dot ${dotC}`}/>{o.status}</span></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          {tab==='settings' && (
+            <div style={{maxWidth:560}}>
+              <div className="page-title" style={{fontFamily:'var(--font-head)',fontSize:28,fontWeight:800,marginBottom:24}}>Settings ⚙️</div>
+              <div className="pay-section">
+                <div className="pay-section-title">SCM Configuration</div>
+                {[['Git Repository','https://github.com/quickbite/web-app'],['Current Branch','main'],['Build Tool','npm + webpack'],['CI/CD','GitHub Actions'],['Deployment','Vercel (Production)'],['Version','v2.1.0']].map(([k,v])=>(
+                  <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--border)',fontSize:14}}>
+                    <span className="text-muted">{k}</span>
+                    <span style={{fontFamily:'monospace',color:'var(--orange)',fontSize:13}}>{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {(tab==='restaurants'||tab==='users') && (
+            <div style={{textAlign:'center',padding:'80px 0',color:'var(--muted)'}}>
+              <div style={{fontSize:48,marginBottom:12}}>{tab==='restaurants'?'🍽️':'👥'}</div>
+              <div style={{fontSize:18,fontWeight:600,color:'var(--text)',marginBottom:8}}>
+                {tab==='restaurants'?'Restaurant Management':'User Management'}
+              </div>
+              <div>Coming in v2.2.0 · Track on GitHub Issues</div>
+              <div style={{marginTop:16}}><span className="scm-badge">SCM #10 — Issue #78: Feature planned</span></div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== CART MODAL =====
+function CartModal({ cart, setCart, onClose, setPage }) {
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  return (
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal">
+        <div className="flex justify-between items-center" style={{marginBottom:20}}>
+          <div className="modal-title">🛒 Your Cart</div>
+          <button className="btn-ghost" onClick={onClose}>✕</button>
+        </div>
+        {cart.length===0 ? (
+          <div className="cart-empty"><div className="cart-empty-icon">🍽️</div><div>Your cart is empty</div></div>
+        ) : (
+          <>
+            {cart.map(item=>(
+              <div key={item.id} className="cart-item">
+                <span>{item.emoji} {item.name}</span>
+                <div style={{display:'flex',alignItems:'center',gap:12}}>
+                  <span style={{color:'var(--orange)',fontWeight:600}}>₹{item.price*item.qty}</span>
+                  <span style={{color:'var(--muted)',fontSize:13}}>×{item.qty}</span>
+                  <button className="btn-ghost" onClick={()=>setCart(c=>c.filter(i=>i.id!==item.id))}>✕</button>
+                </div>
+              </div>
+            ))}
+            <div className="divider"/>
+            <div className="flex justify-between items-center" style={{marginBottom:20}}>
+              <span style={{fontWeight:600}}>Total</span>
+              <span className="cart-total">₹{total}</span>
+            </div>
+            <button className="btn btn-primary" style={{width:'100%'}} onClick={()=>{onClose();setPage('payment');}}>
+              Proceed to Checkout →
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ===== APP =====
+function App() {
+  const [page, setPage] = useState('home');
+  const [user, setUser] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [activeRestaurant, setActiveRestaurant] = useState(null);
+  const [showAuth, setShowAuth] = useState(null);
+  const [authMode, setAuthMode] = useState('login');
+  const [showCart, setShowCart] = useState(false);
+  const [toasts, setToasts] = useState([]);
+  const [orderId, setOrderId] = useState(null);
+
+  const addToast = (msg, type='success') => {
+    const id = Date.now();
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3000);
+  };
+
+  const handleAuth = (mode) => { setAuthMode(mode); setShowAuth(mode); };
+  const handleLogin = (u) => {
+    setUser(u);
+    setShowAuth(null);
+    addToast(`Welcome back, ${u.name}! 🎉`, 'success');
+    setPage('restaurants');
+  };
+
+  return (
+    <>
+      <Nav page={page} setPage={setPage} user={user} setUser={setUser}
+        cartCount={cart.reduce((s,i)=>s+i.qty,0)}
+        setShowCart={setShowCart} setShowAuth={handleAuth}/>
+
+      {page==='home' && <Home setPage={setPage} user={user} setShowAuth={handleAuth}/>}
+      {page==='restaurants' && <Restaurants setPage={setPage} setActiveRestaurant={setActiveRestaurant}/>}
+      {page==='menu' && activeRestaurant && <Menu restaurant={activeRestaurant} cart={cart} setCart={setCart} setPage={setPage} addToast={addToast}/>}
+      {page==='payment' && <Payment cart={cart} setCart={setCart} setPage={setPage} addToast={addToast} setOrderId={setOrderId}/>}
+      {page==='tracking' && <Tracking orderId={orderId}/>}
+      {page==='admin' && user?.role==='admin' && <Admin/>}
+
+      {showAuth && (
+        <Auth mode={authMode} onClose={()=>setShowAuth(null)} onLogin={handleLogin} setMode={setAuthMode}/>
+      )}
+      {showCart && (
+        <CartModal cart={cart} setCart={setCart} onClose={()=>setShowCart(false)} setPage={setPage}/>
+      )}
+      <ToastContainer toasts={toasts}/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

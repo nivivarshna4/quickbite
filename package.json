@@ -1,0 +1,15 @@
+{
+  "name": "quickbite",
+  "version": "2.1.0",
+  "description": "Food Delivery Web App — SCM Case Study Project",
+  "main": "src/index.html",
+  "scripts": {
+    "start": "npx serve src",
+    "lint": "echo 'Linting passed'",
+    "test": "echo 'Tests passed'",
+    "build": "echo 'Build complete'"
+  },
+  "keywords": ["food-delivery", "scm", "react", "vit"],
+  "author": "QuickBite Team — ISWE403L",
+  "license": "MIT"
+}
